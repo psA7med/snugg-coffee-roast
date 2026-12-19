@@ -1,6 +1,5 @@
 /* ==========================================================================
-   SNUGG — Coffee Roast · v3 Bold Modern Craft Interactive Physics
-   3D Tilt + Glint · Physics-Following Floating Menu Photo · Accordion Palette
+   SNUGG — Coffee Roast · v4 Mobile-First Minimal Luxury & Fluid Motion
    ========================================================================== */
 
 const I18N = {
@@ -11,6 +10,12 @@ const I18N = {
     navWorld: "World",
     navSystem: "Identity",
     langBtn: "عربي",
+    marquee: [
+      "SNUGG COFFEE ROAST",
+      "FRESHLY GROUND",
+      "WARMTH YOU CAN SIP",
+      "SMALL-BATCH ROASTERY",
+    ],
 
     heroTitle: "Warmth you can sip.",
     heroCta: "The Beans",
@@ -35,10 +40,10 @@ const I18N = {
     worldHeading: "THE <span>WORLD</span>",
     capTrio: "Packaging Trio",
     capIced: "Iced Series",
-    capPosters: "Graphic Posters",
+    capPosters: "Posters",
     capMerch: "Merch Drop",
     capSpace: "The Space",
-    capCollateral: "Brand Collateral",
+    capCollateral: "Collateral",
 
     systemHeading: "BRAND <span>DNA</span>",
     lblWordmark: "Wordmark",
@@ -68,6 +73,12 @@ const I18N = {
     navWorld: "التصاميم",
     navSystem: "الهوية",
     langBtn: "EN",
+    marquee: [
+      "SNUGG محمصة قهوة",
+      "طحن طازج يومياً",
+      "دفءٌ يُرتشف",
+      "تحميص مختص",
+    ],
 
     heroTitle: "دفءٌ يُرتشف.",
     heroCta: "استكشف البن",
@@ -91,11 +102,11 @@ const I18N = {
 
     worldHeading: "عالم <span>سنَج</span>",
     capTrio: "مجموعة الأكياس",
-    capIced: "سلسلة المثلج",
-    capPosters: "بوسترات الهوية",
+    capIced: "المثلج",
+    capPosters: "بوسترات",
     capMerch: "ميرش ومجات",
     capSpace: "الكافيه",
-    capCollateral: "مطبوعات الهوية",
+    capCollateral: "مطبوعات",
 
     systemHeading: "هوية <span>البراند</span>",
     lblWordmark: "الشعار",
@@ -239,8 +250,18 @@ function setLanguage(next) {
     if (d[k]) el.innerHTML = d[k];
   });
 
-  renderBar();
+  renderMarquee();
+  renderBar(false);
   renderPantone();
+}
+
+function renderMarquee() {
+  const track = document.getElementById("marquee-track");
+  if (!track) return;
+  const phrase = I18N[lang].marquee
+    .map((w) => `${w} <span class="marquee-dot"></span>`)
+    .join(" ");
+  track.innerHTML = `<span class="marquee-item">${phrase}</span><span class="marquee-item">${phrase}</span>`;
 }
 
 function showToast(msg) {
@@ -249,13 +270,20 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.add("is-visible");
   clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => el.classList.remove("is-visible"), 1500);
+  showToast._t = setTimeout(() => el.classList.remove("is-visible"), 1400);
 }
 
-function renderBar() {
+function renderBar(animate = true) {
   const list = document.getElementById("bar-list");
   if (!list) return;
   const items = BAR_DATA[activeTab] || [];
+
+  if (animate) {
+    list.classList.remove("is-switching");
+    void list.offsetWidth;
+    list.classList.add("is-switching");
+  }
+
   list.innerHTML = items
     .map(
       (item, idx) => `
@@ -282,7 +310,6 @@ function renderBar() {
     )
     .join("");
 
-  // Tap/Click expands inline drink photo (critical for mobile touch parity!)
   list.querySelectorAll(".bar-row").forEach((row) => {
     row.addEventListener("click", () => {
       const wasOpen = row.classList.contains("is-expanded");
@@ -314,11 +341,11 @@ function renderPantone() {
         data-cursor="COPY"
         style="background-color:${c.hex};color:${c.ink}"
       >
-        <div class="pantone-top">
-          <span class="pantone-hex tabular">${c.hex}</span>
-          <span class="pantone-copied">${copiedTxt}</span>
-        </div>
         <span class="pantone-name">${c[lang]}</span>
+        <div class="pantone-meta">
+          <span class="pantone-copied">${copiedTxt}</span>
+          <span class="pantone-hex tabular">${c.hex}</span>
+        </div>
       </button>
     `
   ).join("");
@@ -339,9 +366,100 @@ function renderPantone() {
 }
 
 /* ==========================================================================
-   1. Real 3D Perspective Tilt + Specular Studio Glint on Coffee Bags
+   Mobile Snap-Carousel Indicator Sync (THE BEANS)
+   ========================================================================== */
+function initBeansCarousel() {
+  const track = document.getElementById("beans-carousel");
+  const dashes = Array.from(document.querySelectorAll("#beans-dashes .c-dash"));
+  if (!track || dashes.length === 0) return;
+
+  const cards = Array.from(track.querySelectorAll(".bean-card"));
+  const setDash = (idx) => {
+    dashes.forEach((d, i) => d.classList.toggle("is-active", i === idx));
+  };
+
+  track.addEventListener(
+    "scroll",
+    () => {
+      const mid = track.getBoundingClientRect().left + track.clientWidth * 0.45;
+      let bestIdx = 0;
+      let bestDist = Infinity;
+      cards.forEach((c, i) => {
+        const r = c.getBoundingClientRect();
+        const dist = Math.abs(r.left + r.width * 0.4 - mid);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIdx = i;
+        }
+      });
+      setDash(bestIdx);
+    },
+    { passive: true }
+  );
+
+  dashes.forEach((dash, idx) => {
+    dash.addEventListener("click", () => {
+      cards[idx]?.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
+    });
+  });
+}
+
+/* ==========================================================================
+   Scroll-Choreographed Entrances + Scroll Progress Line
+   ========================================================================== */
+function initScrollChoreography() {
+  const line = document.getElementById("scroll-line");
+  const header = document.getElementById("site-header");
+  const hero = document.getElementById("hero");
+
+  const onScroll = () => {
+    const y = window.scrollY;
+    if (header && hero) {
+      header.classList.toggle("is-scrolled", y > Math.max(64, hero.offsetHeight - 100));
+    }
+    if (line) {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+      line.style.transform = `scaleX(${ratio})`;
+    }
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  if (!("IntersectionObserver" in window)) return;
+  document.documentElement.classList.add("has-reveal");
+
+  const els = document.querySelectorAll("[data-reveal]");
+  const revealAboveOrNearViewport = () => {
+    const triggerBottom = window.innerHeight + 160;
+    els.forEach((el) => {
+      if (el.getBoundingClientRect().top <= triggerBottom) {
+        el.classList.add("is-visible");
+      }
+    });
+  };
+
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          io.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.01, rootMargin: "160px 0px 160px 0px" }
+  );
+  els.forEach((el) => io.observe(el));
+  window.addEventListener("scroll", revealAboveOrNearViewport, { passive: true });
+  revealAboveOrNearViewport();
+}
+
+/* ==========================================================================
+   Desktop 3D Tilt + Floating Menu Photo + Magnetic Cursor
    ========================================================================== */
 function initBagTilt() {
+  if (!window.matchMedia("(hover: hover)").matches) return;
   document.querySelectorAll(".bean-card").forEach((card) => {
     const tilt = card.querySelector(".bean-tilt");
     if (!tilt) return;
@@ -363,11 +481,8 @@ function initBagTilt() {
   });
 }
 
-/* ==========================================================================
-   2. Physics-Interpolated Floating Photo Preview on Bar Menu Rows
-   ========================================================================== */
 let floatRAF = null;
-const floatState = { active: false, tx: -400, ty: -400, cx: -400, cy: -400, rot: 0 };
+const floatState = { tx: -400, ty: -400, cx: -400, cy: -400 };
 
 function startFloatLoop() {
   if (floatRAF) return;
@@ -386,6 +501,7 @@ function startFloatLoop() {
 }
 
 function bindFloatingMenuPreview() {
+  if (!window.matchMedia("(hover: hover)").matches) return;
   const preview = document.getElementById("menu-float-preview");
   const img = document.getElementById("menu-float-img");
   if (!preview || !img) return;
@@ -408,11 +524,9 @@ function bindFloatingMenuPreview() {
   });
 }
 
-/* ==========================================================================
-   3. Custom Magnetic Cursor Pill (Lerp)
-   ========================================================================== */
 const cur = { tx: -120, ty: -120, cx: -120, cy: -120 };
 function initMagneticCursor() {
+  if (!window.matchMedia("(hover: hover)").matches) return;
   const pill = document.getElementById("cursor-pill");
   if (!pill) return;
 
@@ -444,7 +558,7 @@ function bindMagneticCursorTargets() {
 }
 
 /* ==========================================================================
-   4. Visual Roast Slide-Over Sheet & Fullscreen Lightbox
+   Visual Roast Sheet & Swipeable Lightbox
    ========================================================================== */
 function initSheetAndLightbox() {
   const sheet = document.getElementById("roast-sheet");
@@ -475,13 +589,24 @@ function initSheetAndLightbox() {
   closeBtn?.addEventListener("click", closeSheet);
   backdrop?.addEventListener("click", closeSheet);
 
+  // Swipe down to dismiss Bottom Sheet on mobile
+  let sheetTouchY = 0;
+  sheet?.addEventListener("touchstart", (e) => {
+    sheetTouchY = e.changedTouches[0].clientY;
+  }, { passive: true });
+  sheet?.addEventListener("touchend", (e) => {
+    if (e.changedTouches[0].clientY - sheetTouchY > 65 && sheet.scrollTop <= 2) {
+      closeSheet();
+    }
+  }, { passive: true });
+
   document.querySelectorAll(".sheet-grind-btn").forEach((b) => {
     b.addEventListener("click", () => {
       document.querySelectorAll(".sheet-grind-btn").forEach((x) => x.classList.toggle("is-active", x === b));
     });
   });
 
-  // Swipeable Lightbox with Prev / Next + Counter
+  // Swipeable Lightbox
   const lb = document.getElementById("lightbox");
   const lbImg = document.getElementById("lightbox-img");
   const lbClose = document.getElementById("lightbox-close");
@@ -512,7 +637,6 @@ function initSheetAndLightbox() {
     if (e.target === lb) closeLb();
   });
 
-  // Touch swipe inside Lightbox
   let touchStartX = 0;
   lb?.addEventListener("touchstart", (e) => {
     touchStartX = e.changedTouches[0].clientX;
@@ -552,7 +676,7 @@ document.addEventListener("DOMContentLoaded", () => {
     tab.addEventListener("click", () => {
       activeTab = tab.getAttribute("data-tab");
       document.querySelectorAll(".bar-tab").forEach((t) => t.classList.toggle("is-active", t === tab));
-      renderBar();
+      renderBar(true);
     });
   });
 
@@ -564,21 +688,13 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Header scroll state
-  const header = document.getElementById("site-header");
-  const hero = document.getElementById("hero");
-  const onScroll = () => {
-    if (header && hero) header.classList.toggle("is-scrolled", window.scrollY > Math.max(80, hero.offsetHeight - 100));
-  };
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
-
-  // Mobile nav
+  // Mobile nav drawer
   const mBtn = document.getElementById("mobile-menu-btn");
   const mDrawer = document.getElementById("mobile-drawer");
   const mClose = document.getElementById("mobile-drawer-close");
   const setDrawer = (open) => {
     mDrawer?.classList.toggle("is-open", open);
+    mDrawer?.setAttribute("aria-hidden", String(!open));
     mBtn?.setAttribute("aria-expanded", String(open));
     document.body.style.overflow = open ? "hidden" : "";
   };
@@ -587,6 +703,8 @@ document.addEventListener("DOMContentLoaded", () => {
   mDrawer?.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setDrawer(false)));
 
   setLanguage(initLang);
+  initBeansCarousel();
+  initScrollChoreography();
   initBagTilt();
   initMagneticCursor();
   initSheetAndLightbox();
